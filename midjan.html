@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hvar er miðjan? – Tölfræði</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Vefkerfi síðunnar — Nunito + yfirvegaður grænblár/slate (eins og aðalsíðan) */
+  --indigo:#2b6a6a; --indigo-light:#357d7d; --indigo-pale:#e3efef;
+  --bg:#f6f7f8; --surface:#ffffff;
+  --slate:#22303b; --slate-mid:#4a5b68; --slate-light:#8a9aa6;
+  --line:#dce3e8; --radius:14px; --shadow:0 2px 12px rgba(34,48,59,0.06);
+  /* Litir í skýringum — haldið aðgreindum */
+  --mean:#3167a8; --median:#2f8f57; --mode:#c2475a; --accent:#d98a26;
+  /* Samhæfing við breytuheiti verkfærisins */
+  --paper:var(--bg); --ink:var(--slate); --muted:var(--slate-mid); --focus:var(--indigo); --win:#ddf0e3;
+  /* Kubbalitir */
+  --c0:#c2475a; --c1:#d98a26; --c2:#3167a8; --c3:#2f8f57; --c4:#0e7c66; --c5:#7a5ea8;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121922; --surface:#1a2430; --slate:#e5ecf4; --slate-mid:#97a7ba; --line:#2e3b4a;
+    --mean:#6a9bf5; --median:#45c774; --mode:#f2705f; --accent:#f2c030;
+    --indigo:#5fa3a3; --indigo-light:#6fb3b3; --indigo-pale:#1f2d2d; --focus:#8db2ff; --win:#163323;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121922; --surface:#1a2430; --slate:#e5ecf4; --slate-mid:#97a7ba; --line:#2e3b4a;
+  --mean:#6a9bf5; --median:#45c774; --mode:#f2705f; --accent:#f2c030;
+  --indigo:#5fa3a3; --indigo-light:#6fb3b3; --indigo-pale:#1f2d2d; --focus:#8db2ff; --win:#163323;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Nunito',system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:18px;line-height:1.5;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+h1,h2,.display{font-family:'Nunito',system-ui,sans-serif}
+
+/* Til baka */
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;color:var(--indigo);text-decoration:none;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);padding:8px 16px;border-radius:999px;box-shadow:var(--shadow)}
+.back:hover{background:var(--indigo-pale)}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;line-height:1;margin:0;letter-spacing:-.025em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;font-size:.95rem}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+[role=tablist]{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:fit-content;max-width:100%;margin-bottom:18px;background:var(--surface);box-shadow:var(--shadow)}
+[role=tab]{font:inherit;font-weight:800;border:0;background:transparent;color:var(--slate-mid);padding:10px 18px;cursor:pointer}
+[role=tab]+[role=tab]{border-left:1px solid var(--line)}
+[role=tab][aria-selected=true]{background:var(--indigo);color:#fff}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px}
+.panel h2{font-size:1.6rem;font-weight:900;margin:0 0 4px;line-height:1.15}
+.lead{color:var(--muted);margin:0 0 18px;max-width:62ch}
+
+button{font:inherit;color:inherit}
+.btn{font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 15px;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--indigo-pale)}
+.btn.primary{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.btn.primary:hover{background:var(--indigo-light)}
+.btn[aria-pressed=true]{background:var(--mean);border-color:var(--mean);color:#fff}
+.mini{width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-weight:800;font-size:1.1rem;cursor:pointer;line-height:1;padding:0}
+.mini:hover{background:var(--indigo-pale)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:700;background:var(--surface)}
+
+/* Towers */
+.tower-stage{border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;background:var(--surface);margin:14px 0}
+.tower-area{position:relative;height:320px;border-bottom:2px solid var(--slate)}
+.tower-row,.tctl-row{display:grid;gap:10px;height:100%}
+.tower{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;height:100%;border:0;background:transparent;cursor:pointer;padding:0;border-radius:8px 8px 0 0}
+.tower:hover{background:color-mix(in srgb,var(--indigo-pale) 70%,transparent)}
+.tower.sel{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.cube{display:block;width:100%;max-width:58px;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),inset 0 6px 0 rgba(255,255,255,.22);transition:transform .15s}
+.cube.lift{transform:translateY(-10px);box-shadow:inset 0 0 0 3px var(--slate),0 6px 0 rgba(0,0,0,.14)}
+.mean-line{position:absolute;left:-6px;right:-6px;border-top:3px dashed var(--mean);pointer-events:none;transition:bottom .25s}
+.mean-line span{position:absolute;right:0;bottom:4px;background:var(--mean);color:#fff;font-weight:800;font-size:.85rem;padding:2px 8px;border-radius:6px}
+.tctl-row{height:auto;margin-top:8px}
+.tctl{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tcount{font-family:'Nunito',sans-serif;font-weight:900;font-size:1.4rem;line-height:1}
+.pm{display:flex;gap:4px}
+.pm .mini{width:28px;height:28px;font-size:1rem}
+.status{min-height:2.6em;padding:11px 15px;border-radius:10px;background:var(--indigo-pale);font-weight:700;margin-top:12px}
+.status.win{background:var(--win);color:var(--ink)}
+
+/* Workshop */
+.ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px}
+.sub{font-weight:800;margin:0 0 8px}
+.val-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.val{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:5px}
+.val input{width:100%;min-width:0;text-align:center;font:inherit;font-weight:800;font-size:1.2rem;border:0;background:transparent;color:var(--ink);padding:4px 0}
+.tiles{display:grid;gap:10px}
+.tile{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border:1px solid var(--line);border-left:7px solid var(--k);border-radius:12px;padding:10px 14px}
+.tile.done{background:var(--win)}
+.tile .tn{font-weight:800;color:var(--k)}
+.tile .tv{grid-row:span 2;font-family:'Nunito',sans-serif;font-weight:900;font-size:2.1rem;line-height:1;text-align:right}
+.tile .ts{color:var(--muted);font-size:.9rem}
+.tile .tgt{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:.92rem}
+.tile .tgt input{width:72px;font:inherit;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:3px 4px}
+.tok{font-weight:800;font-size:.9rem;border-radius:999px;padding:2px 11px}
+.tok.yes{background:var(--median);color:#fff}
+.tok.no{background:var(--indigo-pale);color:var(--muted)}
+.sorted{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{min-width:40px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-weight:800}
+.chip.mid{border-color:var(--median);background:color-mix(in srgb,var(--median) 16%,transparent)}
+.plot-box{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:6px}
+#plot{display:block;width:100%;min-width:460px;height:auto}
+#plot .tick{font-size:14px;fill:var(--muted);font-family:'Nunito',sans-serif}
+#plot .mlab{font-size:15px;font-weight:800;font-family:'Nunito',sans-serif}
+.banner{margin-top:12px;padding:11px 15px;border-radius:10px;background:var(--win);font-weight:700}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--indigo)}
+
+/* Cards */
+.card-wrap{display:grid;gap:16px;max-width:820px}
+.card{border:1px solid var(--line);border-radius:16px;padding:28px 26px;min-height:200px;display:flex;flex-direction:column;justify-content:center;background:var(--surface);position:relative;box-shadow:var(--shadow)}
+.card .num{position:absolute;top:12px;right:16px;color:var(--muted);font-weight:700;font-size:.95rem}
+.card p.q{font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(1.5rem,3.6vw,2.2rem);line-height:1.2;margin:0;max-width:30ch}
+.votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vote{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vote b{font-size:1.1rem}
+.vote span{font-family:'Nunito',sans-serif;font-weight:900;font-size:1.8rem;line-height:1}
+.vote:hover{background:var(--indigo-pale)}
+.answer{border-radius:12px;padding:14px 18px;border:1px solid var(--line)}
+.answer .badge{display:inline-block;font-weight:800;color:#fff;border-radius:8px;padding:3px 13px;margin-bottom:6px}
+.answer p{margin:0;max-width:64ch}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.add input{flex:1 1 260px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:var(--surface);color:var(--ink)}
+
+@media (max-width:820px){ .ws{grid-template-columns:1fr} }
+@media (max-width:600px){
+  .wrap{padding:18px 12px 40px}
+  .panel{padding:16px}
+  .tower-area{height:240px}
+  .tower-row,.tctl-row{gap:5px}
+  [role=tab]{padding:8px 12px;font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="reiknum.html">← Til baka</a>
+  <header>
+    <h1>Hvar er miðjan?</h1>
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--mean)"></i>Meðaltal</span>
+      <span><i style="background:var(--median)"></i>Miðgildi</span>
+      <span><i style="background:var(--mode)"></i>Tíðasta gildi</span>
+    </div>
+  </header>
+
+  <div role="tablist" aria-label="Verkefni">
+    <button role="tab" id="t-towers" aria-controls="p-towers" aria-selected="true">Jöfnum turnana</button>
+    <button role="tab" id="t-ws" aria-controls="p-ws" aria-selected="false">Talnasmiðjan</button>
+    <button role="tab" id="t-cards" aria-controls="p-cards" aria-selected="false">Alltaf, stundum, aldrei</button>
+  </div>
+
+  <!-- TOWERS -->
+  <section class="panel" role="tabpanel" id="p-towers" aria-labelledby="t-towers">
+    <h2>Jöfnum turnana</h2>
+    <p class="lead">Færið kubba á milli turna þar til allir eru jafnháir. Hæðin sem þeir enda í er meðaltalið.</p>
+    <div class="row">
+      <span class="pill">Kubbar alls: <span id="tTotal">0</span></span>
+      <span class="pill">Turnar: <span id="tCount">0</span></span>
+    </div>
+    <div class="tower-stage">
+      <div class="tower-area" id="towerArea">
+        <div class="tower-row" id="towerRow"></div>
+        <div class="mean-line" id="meanLine" hidden><span id="meanLabel"></span></div>
+      </div>
+      <div class="tctl-row" id="towerControls"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnMean" aria-pressed="false">Sýna meðaltalslínu</button>
+      <button class="btn" id="btnReset">Upphaflegu turnarnir</button>
+      <button class="btn" id="btnRandom">Nýir turnar</button>
+      <button class="btn" id="btnAdd">Bæta við turni</button>
+      <button class="btn" id="btnRemove">Fjarlægja turn</button>
+    </div>
+    <div class="status" id="tStatus" aria-live="polite"></div>
+  </section>
+
+  <!-- WORKSHOP -->
+  <section class="panel" role="tabpanel" id="p-ws" aria-labelledby="t-ws" hidden>
+    <h2>Talnasmiðjan</h2>
+    <p class="lead">Breytið tölunum og sjáið hvernig meðaltal, miðgildi og tíðasta gildi hreyfast. Setjið markmið og reynið að hitta á þau.</p>
+    <div class="row" style="margin-bottom:16px">
+      <span class="sub" style="margin:0">Verkefni:</span>
+      <button class="btn" data-preset="hidden">Leyndu tölurnar fimm</button>
+      <button class="btn" data-preset="class">Hannaðu bekkinn</button>
+      <button class="btn" data-preset="arna">Arna</button>
+      <button class="btn" data-preset="bjarki">Bjarki</button>
+      <button class="btn" data-preset="clear">Hreinsa markmið</button>
+    </div>
+    <div class="ws">
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="row" style="gap:6px">
+            <span class="sub" style="margin:0">Fjöldi gilda</span>
+            <button class="mini" id="nMinus" aria-label="Fækka gildum">−</button>
+            <span class="tcount" id="nCount" style="min-width:28px;text-align:center">5</span>
+            <button class="mini" id="nPlus" aria-label="Fjölga gildum">+</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="hide"> Fela niðurstöður</label>
+        </div>
+        <div class="val-grid" id="valGrid"></div>
+        <p class="sub" style="margin-top:18px">Í röð frá minnstu til stærstu</p>
+        <div class="sorted" id="sorted"></div>
+      </div>
+      <div>
+        <div class="tiles">
+          <div class="tile" id="tile-mean" style="--k:var(--mean)">
+            <span class="tn">Meðaltal</span><span class="tv"></span><span class="ts"></span>
+            <div class="tgt"><label>Markmið <input data-tgt="mean" inputmode="decimal" aria-label="Markmið fyrir meðaltal"></label><span class="tok" hidden></span></div>
+          </div>
+          <div class="tile" id="tile-median" style="--k:var(--median)">
+            <span class="tn">Miðgildi</span><span class="tv"></span><span class="ts"></span>
+            <div class="tgt"><label>Markmið <input data-tgt="median" inputmode="decimal" aria-label="Markmið fyrir miðgildi"></label><span class="tok" hidden></span></div>
+          </div>
+          <div class="tile" id="tile-mode" style="--k:var(--mode)">
+            <span class="tn">Tíðasta gildi</span><span class="tv"></span><span class="ts"></span>
+            <div class="tgt"><label>Markmið <input data-tgt="mode" inputmode="decimal" aria-label="Markmið fyrir tíðasta gildi"></label><span class="tok" hidden></span></div>
+          </div>
+        </div>
+        <div class="banner" id="banner" hidden aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:20px">Punktarit</p>
+    <div class="plot-box"><svg id="plot" role="img" aria-label="Punktarit af gildunum"></svg></div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="panel" role="tabpanel" id="p-cards" aria-labelledby="t-cards" hidden>
+    <h2>Alltaf, stundum eða aldrei?</h2>
+    <p class="lead">Hóparnir ákveða og sanna svarið með dæmum. Smellið á svarmöguleika til að telja atkvæði bekkjarins.</p>
+    <div class="card-wrap">
+      <div class="card"><span class="num" id="cNum"></span><p class="q" id="cQ" aria-live="polite"></p></div>
+      <div class="votes" id="votes"></div>
+      <div class="row">
+        <button class="btn" id="cPrev">Fyrri</button>
+        <button class="btn primary" id="cReveal">Sýna svar</button>
+        <button class="btn" id="cNext">Næsta</button>
+        <button class="btn" id="cResetVotes">Núllstilla atkvæði</button>
+      </div>
+      <div class="answer" id="cAnswer" hidden></div>
+      <div>
+        <p class="sub">Fullyrðing frá bekknum</p>
+        <div class="add">
+          <input id="cNew" placeholder="Skrifið ykkar eigin fullyrðingu" aria-label="Ný fullyrðing">
+          <button class="btn" id="cAdd">Bæta við</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+function fmt(x){ if(!isFinite(x)) return '–'; const r=Math.round(x*100)/100; return String(r).replace('.',',').replace('-','−'); }
+function parseNum(s){ s=String(s).trim().replace(',','.').replace('−','-'); if(s===''||s==='-'||s==='.') return null; const x=Number(s); return isFinite(x)?x:null; }
+function near(a,b){ return Math.abs(a-b)<1e-9; }
+function stats(arr){
+  const n=arr.length, s=[...arr].sort((a,b)=>a-b), sum=s.reduce((a,b)=>a+b,0);
+  const mean=sum/n, median=n%2? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2;
+  const cnt=new Map(); s.forEach(v=>cnt.set(v,(cnt.get(v)||0)+1));
+  let max=0; cnt.forEach(c=>{ if(c>max) max=c; });
+  const modes=[]; if(!(max===1&&cnt.size>1)) cnt.forEach((c,v)=>{ if(c===max) modes.push(v); });
+  return {n,sorted:s,sum,mean,median,modes,max};
+}
+
+/* Tabs */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+tabs.forEach((t,idx)=>{
+  t.addEventListener('click',()=>selectTab(t));
+  t.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ const n=tabs[(idx+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length]; n.focus(); selectTab(n); }
+  });
+});
+function selectTab(t){
+  tabs.forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('[role=tabpanel]').forEach(p=>p.hidden=p.id!==t.getAttribute('aria-controls'));
+  if(t.id==='t-towers') renderTowers();
+}
+
+/* ---------- Towers ---------- */
+const START=[3,7,2,8,5];
+const T={towers:[],sel:null,showMean:false};
+function setTowers(h){ T.towers=h.map((n,i)=>Array(n).fill(i%6)); T.sel=null; renderTowers(); }
+function renderTowers(){
+  const area=$('#towerArea'), row=$('#towerRow'), ctr=$('#towerControls');
+  const hs=T.towers.map(t=>t.length), n=hs.length, total=hs.reduce((a,b)=>a+b,0), mean=n?total/n:0;
+  const areaH=area.clientHeight||300;
+  const maxShown=Math.max(8,...hs,Math.ceil(mean)+1);
+  const cube=Math.max(6,Math.min(38,Math.floor((areaH-16)/maxShown)));
+  const cols=`repeat(${Math.max(n,1)},minmax(0,1fr))`;
+  row.style.gridTemplateColumns=cols; ctr.style.gridTemplateColumns=cols;
+  row.innerHTML=''; ctr.innerHTML='';
+  T.towers.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='tower'+(T.sel===i?' sel':'');
+    b.setAttribute('aria-label',`Turn ${i+1}, ${t.length} kubbar${T.sel===i?', valinn':''}`);
+    t.forEach((c,k)=>{ const d=document.createElement('span'); d.className='cube'+(T.sel===i&&k===t.length-1?' lift':''); d.style.height=cube+'px'; d.style.background=`var(--c${c})`; b.appendChild(d); });
+    b.addEventListener('click',()=>towerClick(i));
+    row.appendChild(b);
+    const c=document.createElement('div'); c.className='tctl';
+    c.innerHTML=`<span class="tcount">${t.length}</span><span class="pm"><button class="mini" aria-label="Taka kubb af turni ${i+1}">−</button><button class="mini" aria-label="Bæta kubbi á turn ${i+1}">+</button></span>`;
+    const [m,p]=c.querySelectorAll('button');
+    m.onclick=()=>{ if(t.length){ t.pop(); T.sel=null; renderTowers(); } };
+    p.onclick=()=>{ if(t.length<30){ t.push(i%6); renderTowers(); } };
+    ctr.appendChild(c);
+  });
+  const line=$('#meanLine'); line.hidden=!T.showMean||!n; line.style.bottom=(mean*cube)+'px';
+  $('#meanLabel').textContent='Meðaltal '+fmt(mean);
+  $('#tTotal').textContent=total; $('#tCount').textContent=n;
+  const allEq=n>1&&hs.every(h=>h===hs[0]);
+  let msg;
+  if(allEq) msg=`Allir turnarnir eru ${hs[0]} kubbar á hæð. Það er meðaltalið: ${total} ÷ ${n} = ${hs[0]}.`;
+  else if(T.sel!==null) msg=`Turn ${T.sel+1} er valinn. Smellið á annan turn til að færa efsta kubbinn þangað.`;
+  else if(T.showMean&&n&&total%n!==0) msg=`Meðaltalið er ${fmt(mean)}. Er hægt að gera alla turnana nákvæmlega jafnháa?`;
+  else if(T.showMean&&n) msg=`Meðaltalið er ${total} ÷ ${n} = ${fmt(mean)}. Getið þið jafnað turnana að línunni?`;
+  else msg='Smellið á turn til að taka efsta kubbinn, og svo á annan turn til að setja hann þar.';
+  const st=$('#tStatus'); st.textContent=msg; st.classList.toggle('win',allEq);
+}
+function towerClick(i){
+  if(T.sel===null){ if(T.towers[i].length) T.sel=i; }
+  else if(T.sel===i) T.sel=null;
+  else { T.towers[i].push(T.towers[T.sel].pop()); T.sel=null; }
+  renderTowers();
+  const b=document.querySelectorAll('#towerRow .tower')[i]; if(b) b.focus();
+}
+$('#btnMean').onclick=e=>{ T.showMean=!T.showMean; e.currentTarget.setAttribute('aria-pressed',T.showMean); e.currentTarget.textContent=T.showMean?'Fela meðaltalslínu':'Sýna meðaltalslínu'; renderTowers(); };
+$('#btnReset').onclick=()=>setTowers(START);
+$('#btnRandom').onclick=()=>{ const n=4+Math.floor(Math.random()*4); setTowers(Array.from({length:n},()=>1+Math.floor(Math.random()*9))); };
+$('#btnAdd').onclick=()=>{ if(T.towers.length<10){ const i=T.towers.length; T.towers.push(Array(1+Math.floor(Math.random()*9)).fill(i%6)); T.sel=null; renderTowers(); } };
+$('#btnRemove').onclick=()=>{ if(T.towers.length>1){ T.towers.pop(); T.sel=null; renderTowers(); } };
+window.addEventListener('resize',()=>{ if(!$('#p-towers').hidden) renderTowers(); });
+setTowers(START);
+
+/* ---------- Workshop ---------- */
+const S={vals:[3,7,2,8,5],tgt:{mean:'',median:'',mode:''},hide:false};
+const PRESETS={
+  hidden:{vals:[5,5,5,5,5],tgt:{mean:'6',median:'5',mode:'4'}},
+  class:{vals:[1,1,1,1,1,1,1],tgt:{mean:'3',median:'1',mode:''}},
+  arna:{vals:[10,10,10,11,12,10,10],tgt:{mean:'',median:'',mode:''}},
+  bjarki:{vals:[2,3,3,4,30,28,6],tgt:{mean:'',median:'',mode:''}},
+};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.preset;
+  if(k==='clear'){ S.tgt={mean:'',median:'',mode:''}; }
+  else { S.vals=[...PRESETS[k].vals]; S.tgt={...PRESETS[k].tgt}; }
+  document.querySelectorAll('[data-tgt]').forEach(inp=>inp.value=S.tgt[inp.dataset.tgt]);
+  renderValues();
+});
+document.querySelectorAll('[data-tgt]').forEach(inp=>inp.addEventListener('input',()=>{ S.tgt[inp.dataset.tgt]=inp.value; renderStats(); }));
+$('#nMinus').onclick=()=>{ if(S.vals.length>1){ S.vals.pop(); renderValues(); } };
+$('#nPlus').onclick=()=>{ if(S.vals.length<15){ S.vals.push(S.vals.length?S.vals[S.vals.length-1]:5); renderValues(); } };
+$('#hide').onchange=e=>{ S.hide=e.target.checked; renderStats(); };
+
+function renderValues(){
+  const g=$('#valGrid'); g.innerHTML='';
+  S.vals.forEach((v,i)=>{
+    const d=document.createElement('div'); d.className='val';
+    d.innerHTML=`<button class="mini" aria-label="Lækka gildi ${i+1}">−</button><input inputmode="decimal" aria-label="Gildi ${i+1}"><button class="mini" aria-label="Hækka gildi ${i+1}">+</button>`;
+    const [m,inp,p]=d.children; inp.value=fmt(v);
+    m.onclick=()=>{ S.vals[i]=Math.round((S.vals[i]-1)*100)/100; inp.value=fmt(S.vals[i]); renderStats(); };
+    p.onclick=()=>{ S.vals[i]=Math.round((S.vals[i]+1)*100)/100; inp.value=fmt(S.vals[i]); renderStats(); };
+    inp.oninput=()=>{ const x=parseNum(inp.value); if(x!==null){ S.vals[i]=x; renderStats(); } };
+    inp.onblur=()=>{ inp.value=fmt(S.vals[i]); };
+    g.appendChild(d);
+  });
+  $('#nCount').textContent=S.vals.length;
+  renderStats();
+}
+function checkTgt(k,fn){ const t=parseNum(S.tgt[k]); return t===null?null:fn(t); }
+function setTile(k,val,sub,ok){
+  const el=$('#tile-'+k);
+  el.querySelector('.tv').textContent=S.hide?'?':val;
+  el.querySelector('.ts').textContent=S.hide?'Reiknið sjálf':sub;
+  const b=el.querySelector('.tok');
+  if(ok===null){ b.hidden=true; } else { b.hidden=false; b.textContent=ok?'✓ Náð':'Ekki enn'; b.className='tok '+(ok?'yes':'no'); }
+  el.classList.toggle('done',ok===true);
+}
+function renderStats(){
+  const st=stats(S.vals);
+  const modeTxt=st.modes.length===0?'Ekkert':st.modes.map(fmt).join(' og ');
+  const okMean=checkTgt('mean',t=>near(t,st.mean));
+  const okMed=checkTgt('median',t=>near(t,st.median));
+  const okMode=checkTgt('mode',t=>st.modes.length===1&&near(t,st.modes[0]));
+  setTile('mean',fmt(st.mean),`${fmt(st.sum)} ÷ ${st.n}`,okMean);
+  setTile('median',fmt(st.median),st.n%2?`${(st.n+1)/2}. talan í röðinni`:`mitt á milli ${st.n/2}. og ${st.n/2+1}. tölu`,okMed);
+  setTile('mode',modeTxt,st.modes.length===0?'engin tala kemur oftar fyrir en önnur':st.modes.length>1?`þessar koma ${st.max} sinnum fyrir`:`kemur ${st.max} sinnum fyrir`,okMode);
+  const set=[okMean,okMed,okMode].filter(x=>x!==null);
+  const bn=$('#banner');
+  if(set.length&&set.every(x=>x)){ bn.hidden=false; bn.textContent='Öll markmiðin náðust! Finnið þið aðra lausn?'; } else bn.hidden=true;
+  const mid=st.n%2?[(st.n-1)/2]:[st.n/2-1,st.n/2];
+  $('#sorted').innerHTML=st.sorted.map((v,k)=>`<span class="chip${!S.hide&&mid.includes(k)?' mid':''}">${fmt(v)}</span>`).join('');
+  drawPlot(st);
+}
+function drawPlot(st){
+  const svg=$('#plot'), W=680, pad=30;
+  let lo=Math.min(0,Math.floor(st.sorted[0])), hi=Math.max(10,Math.ceil(st.sorted[st.n-1]));
+  if(hi===lo) hi=lo+1;
+  const span=hi-lo; let step=1; if(span>20) step=2; if(span>40) step=5; if(span>100) step=10; if(span>400) step=50;
+  const x=v=>pad+(v-lo)/(hi-lo)*(W-2*pad);
+  const r=8, gap=19, base=16+st.max*gap+4;
+  const rows=S.hide?0:3, H=base+34+rows*28+10;
+  let out='';
+  const seen=new Map();
+  st.sorted.forEach(v=>{ const k=seen.get(v)||0; seen.set(v,k+1); out+=`<circle cx="${x(v)}" cy="${base-11-k*gap}" r="${r}" style="fill:var(--ink)"/>`; });
+  out+=`<line x1="${pad-12}" x2="${W-pad+12}" y1="${base}" y2="${base}" style="stroke:var(--ink);stroke-width:2"/>`;
+  for(let t=Math.ceil(lo/step)*step;t<=hi+1e-9;t+=step){
+    out+=`<line x1="${x(t)}" x2="${x(t)}" y1="${base}" y2="${base+6}" style="stroke:var(--ink);stroke-width:2"/><text x="${x(t)}" y="${base+24}" text-anchor="middle" class="tick">${fmt(t)}</text>`;
+  }
+  if(!S.hide){
+    [['mean','Meðaltal',[st.mean]],['median','Miðgildi',[st.median]],['mode','Tíðasta gildi',st.modes]].forEach(([k,lab,vs],j)=>{
+      const y=base+50+j*28;
+      vs.forEach(v=>{
+        out+=`<line x1="${x(v)}" x2="${x(v)}" y1="${base+30}" y2="${y-10}" style="stroke:var(--${k});stroke-width:2;stroke-dasharray:3 3"/><path d="M${x(v)} ${y-10} l7 12 h-14z" style="fill:var(--${k})"/>`;
+      });
+      let tx, anchor;
+      if(!vs.length){ tx=pad; anchor='start'; lab+=': ekkert'; }
+      else { const last=Math.max(...vs.map(x)), first=Math.min(...vs.map(x)); if(last<W*0.62){ tx=last+12; anchor='start'; } else { tx=first-12; anchor='end'; } }
+      out+=`<text x="${tx}" y="${y+1}" text-anchor="${anchor}" class="mlab" style="fill:var(--${k})">${lab}</text>`;
+    });
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=out;
+}
+renderValues();
+
+/* ---------- Cards ---------- */
+const CARDS=[
+  {q:'Meðaltalið er eitt af gildunum.',a:'Stundum',e:'Í 1, 2, 3 er meðaltalið 2, sem er eitt af gildunum. Í 1, 2 er meðaltalið 1,5, sem er það ekki.'},
+  {q:'Miðgildið er eitt af gildunum.',a:'Stundum',e:'Með oddatölu gilda er það alltaf eitt gildanna. Með sléttri tölu getur það lent á milli: miðgildi 1, 2, 3, 4 er 2,5.'},
+  {q:'Meðaltalið er á milli minnsta og stærsta gildis.',a:'Alltaf',e:'Ef öll gildi eru jöfn er meðaltalið jafnt þeim. Annars dregur minnsta gildið það niður og stærsta upp, svo það lendir alltaf á milli.'},
+  {q:'Það er alltaf til eitt tíðasta gildi.',a:'Stundum',e:'Í 1, 2, 3 kemur engin tala oftar fyrir en önnur. Í 1, 1, 2, 2 eru tíðustu gildin tvö.'},
+  {q:'Ef bætt er við tölu sem er hærri en meðaltalið, hækkar meðaltalið.',a:'Alltaf',e:'Nýja talan er yfir „jöfnu skiptingunni“ og gefur því af sér til hinna. Dæmi: 2, 4 hefur meðaltal 3. Bætum við 6: meðaltalið verður 4.'},
+  {q:'Ef öll gildin hækka um 2, hækka meðaltal, miðgildi og tíðasta gildi öll um 2.',a:'Alltaf',e:'Allt gagnasafnið færist um 2 á talnalínunni, og miðjurnar færast með því.'},
+  {q:'Meðaltalið er stærra en miðgildið.',a:'Stundum',e:'Í 1, 2, 9 er meðaltalið 4 en miðgildið 2. Í 1, 8, 9 er meðaltalið 6 en miðgildið 8. Í 1, 2, 3 eru þau jöfn.'},
+  {q:'Ef ein talan breytist, breytist meðaltalið.',a:'Alltaf',e:'Summan breytist ef ein tala breytist, en fjöldinn er sá sami. Þess vegna breytist meðaltalið alltaf.'},
+  {q:'Ef stærsta talan af fimm er gerð enn stærri, breytist miðgildið.',a:'Aldrei',e:'Miðgildið er þriðja talan í röðinni. Stærsta talan er sú fimmta og verður áfram sú fimmta, svo þriðja talan haggast ekki. Þetta er ástæðan fyrir því að útlagar hafa ekki áhrif á miðgildið.'},
+  {q:'Tvö gagnasöfn með sama meðaltal hafa sama miðgildi.',a:'Stundum',e:'4, 5, 6 og 1, 5, 9 hafa bæði meðaltal 5 og miðgildi 5. En 1, 2, 12 hefur meðaltal 5 og miðgildi 2.'},
+];
+const COLORS={Alltaf:'var(--median)',Stundum:'var(--accent)',Aldrei:'var(--mode)'};
+const OPTS=['Alltaf','Stundum','Aldrei'];
+let ci=0;
+CARDS.forEach(c=>c.v=[0,0,0]);
+function renderCard(){
+  const c=CARDS[ci];
+  $('#cQ').textContent=c.q;
+  $('#cNum').textContent=`${ci+1} / ${CARDS.length}`;
+  $('#votes').innerHTML=OPTS.map((o,i)=>`<button class="vote" data-i="${i}" aria-label="${o}, ${c.v[i]} atkvæði"><b>${o}</b><span>${c.v[i]}</span></button>`).join('');
+  document.querySelectorAll('.vote').forEach(b=>b.onclick=()=>{ c.v[+b.dataset.i]++; const k=document.activeElement===b; renderCard(); if(k) document.querySelector(`.vote[data-i="${b.dataset.i}"]`).focus(); });
+  $('#cAnswer').hidden=true;
+  $('#cReveal').textContent='Sýna svar';
+}
+function showAnswer(){
+  const c=CARDS[ci], a=$('#cAnswer');
+  if(!a.hidden){ a.hidden=true; $('#cReveal').textContent='Sýna svar'; return; }
+  a.innerHTML=c.a?`<span class="badge" style="background:${COLORS[c.a]};${c.a==='Stundum'?'color:#1D2939':''}">${c.a}</span><p>${c.e}</p>`:`<p>${c.e}</p>`;
+  a.hidden=false; $('#cReveal').textContent='Fela svar';
+}
+$('#cPrev').onclick=()=>{ ci=(ci-1+CARDS.length)%CARDS.length; renderCard(); };
+$('#cNext').onclick=()=>{ ci=(ci+1)%CARDS.length; renderCard(); };
+$('#cReveal').onclick=showAnswer;
+$('#cResetVotes').onclick=()=>{ CARDS[ci].v=[0,0,0]; renderCard(); };
+$('#cAdd').onclick=()=>{
+  const t=$('#cNew').value.trim(); if(!t) return;
+  CARDS.push({q:t,a:null,e:'Þessi fullyrðing var samin í bekknum. Hvað segja hinir hóparnir, og getur einhver fundið mótdæmi?',v:[0,0,0]});
+  $('#cNew').value=''; ci=CARDS.length-1; renderCard();
+};
+$('#cNew').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#cAdd').click(); });
+document.addEventListener('keydown',e=>{
+  if($('#p-cards').hidden||e.target.tagName==='INPUT'||e.target.matches('[role=tab]')) return;
+  if(e.key==='ArrowRight') $('#cNext').click();
+  if(e.key==='ArrowLeft') $('#cPrev').click();
+});
+renderCard();
+</script>
+</body>
+</html>
