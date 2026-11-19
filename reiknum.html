@@ -2493,18 +2493,47 @@ function genArea(level){
 // ---------- HLUTFALL ----------
 function genRatio(level){
   // velja tvö ósamþátta gildi (coprime) sem eru ekki eins
-  function coprimePair(){
+  function coprimePair(maxv){
+    const m = maxv || 6
     let a,b
-    do { a=randInt(1,6); b=randInt(1,6) } while(a===b || gcd(a,b)!==1)
+    do { a=randInt(1,m); b=randInt(1,m) } while(a===b || gcd(a,b)!==1)
     return [a,b]
   }
-  if(level<=4){
+  // Veljum dæmagerð eftir stigi — fleiri gerðir eftir því sem ofar dregur
+  const types = level<=2 ? ['simplify','missing']
+              : level<=5 ? ['simplify','missing','divide','words']
+              :            ['missing','divide','words','three']
+  const t = types[randInt(0, types.length-1)]
+
+  if(t==='simplify'){
+    // Einfalda hlutfall niður í lægstu leið (t.d. 6:9 → 2:3)
     const [a,b]=coprimePair(), k=randInt(2,6)
     return { q:'📊 Einfaldaðu hlutfallið '+(a*k)+':'+(b*k)+' (t.d. 2:3)', a:[a+':'+b], op:'text' }
-  } else {
+  }
+  if(t==='missing'){
+    // Jafngilt hlutfall — finna seinni töluna
     const [r1,r2]=coprimePair(), mult=randInt(2,6)
     return { q:'📊 Hlutfallið er '+r1+':'+r2+'. Ef fyrri talan er '+(r1*mult)+', hver er seinni talan?', a:[String(r2*mult)], op:'num' }
   }
+  if(t==='divide'){
+    // Skipta heild í hlutfalli a:b og finna annan hlutann
+    const [a,b]=coprimePair(5), k=randInt(2,8), total=(a+b)*k
+    const first = randInt(0,1)===0, part = first ? a*k : b*k
+    return { q:'📊 Skiptu '+total+' í hlutfallinu '+a+':'+b+'. Hvað er '+(first?'fyrri':'seinni')+' hlutinn?', a:[String(part)], op:'num' }
+  }
+  if(t==='words'){
+    // Orðadæmi — strákar og stelpur í hlutfalli a:b
+    const [a,b]=coprimePair(5), mult=randInt(2,7), boys=a*mult, girls=b*mult
+    if(randInt(0,1)===0)
+      return { q:'🧑‍🤝‍🧑 Hlutfall stráka og stelpna er '+a+':'+b+'. Ef strákarnir eru '+boys+', hvað eru stelpurnar margar?', a:[String(girls)], op:'num' }
+    return { q:'🧑‍🤝‍🧑 Hlutfall stráka og stelpna er '+a+':'+b+'. Ef stelpurnar eru '+girls+', hvað eru strákarnir margir?', a:[String(boys)], op:'num' }
+  }
+  // three — þrískipt hlutfall a:b:c, finna einn hlutann af summu
+  let a,b,c
+  do { a=randInt(1,4); b=randInt(1,4); c=randInt(1,4) } while(a===b && b===c || gcd(gcd(a,b),c)!==1)
+  const k=randInt(2,5), total=(a+b+c)*k
+  const which=randInt(0,2), parts=[a,b,c], names=['fyrsti','annar','þriðji']
+  return { q:'⚖️ Þrjár tölur eru í hlutfallinu '+a+':'+b+':'+c+'. Summan er '+total+'. Hver er '+names[which]+' hlutinn?', a:[String(parts[which]*k)], op:'num' }
 }
 
 const GENERATORS = {
