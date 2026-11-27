@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skammdeiling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#2b6a6a; --indigo-light:#357d7d; --indigo-pale:#e3efef;
+  --bg:#f6f7f8; --surface:#ffffff;
+  --slate:#22303b; --slate-mid:#4a5b68; --slate-light:#8a9aa6;
+  --line:#dce3e8; --radius:14px; --shadow:0 2px 12px rgba(34,48,59,0.06);
+  --green:#2f8f57; --green-light:#ddf0e3;
+  --rose:#c2475a; --rose-light:#f8e0e4;
+  --amber:#d98a26; --amber-light:#fbeed5;
+  --carry:#2f8f57;   /* afgangur/yfirskrift litur */
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121922; --surface:#1a2430; --slate:#e5ecf4; --slate-mid:#97a7ba; --line:#2e3b4a;
+    --indigo:#5fa3a3; --indigo-light:#6fb3b3; --indigo-pale:#1f2d2d;
+    --green:#45c774; --green-light:#163323; --rose:#f2705f; --rose-light:#3a1d22;
+    --amber:#f2c030; --amber-light:#33280f; --carry:#45c774;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--slate);
+  font-family:'Nunito',system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:26px 18px 60px}
+
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;color:var(--indigo);
+  text-decoration:none;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);
+  padding:8px 16px;border-radius:999px;box-shadow:var(--shadow)}
+.back:hover{background:var(--indigo-pale)}
+
+header h1{font-size:clamp(2rem,5vw,2.8rem);font-weight:900;margin:0;letter-spacing:-.02em}
+header p{color:var(--slate-mid);margin:4px 0 0;max-width:60ch}
+
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.lvl{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--slate-mid);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.lvl[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.lvl:disabled{opacity:.5;cursor:not-allowed}
+
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.stat{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:8px 14px;font-weight:800;box-shadow:var(--shadow)}
+.stat b{font-size:1.25rem;color:var(--indigo)}
+.stat .lab{color:var(--slate-mid);font-weight:700;font-size:.92rem}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:30px 22px;margin-bottom:16px}
+
+/* Deilingarlínan */
+.divrow{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:0;
+  font-weight:800;line-height:1;padding:28px 6px 10px}
+.dcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 6px;min-width:34px}
+.dcol.bar{border-left:2.5px solid var(--slate);margin-left:4px;padding-left:10px}
+.carry{height:1.5em;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
+.carry .cin,.carry .cfix{font-weight:900;color:var(--carry);font-size:1.15rem;line-height:1}
+.digit{font-size:2.6rem}
+.op{font-size:2.6rem;padding:0 2px 0 8px;white-space:nowrap}
+.quot{display:flex;align-items:flex-end;gap:2px;margin-left:4px}
+.quot .qin,.quot .qfix{font-size:2.6rem;font-weight:900}
+.comma{font-size:2.6rem;font-weight:900}
+.afg{font-size:1.4rem;font-weight:800;color:var(--carry);margin-left:14px;align-self:center;display:inline-flex;align-items:center;gap:4px}
+input.afgin{font-size:1.4rem;width:1.3em;height:auto;color:var(--carry);border-bottom:2px dashed var(--carry)}
+
+/* innsláttur */
+input.cin{width:1.3em;height:1.5em;text-align:center;border:none;border-bottom:2px dashed var(--carry);
+  background:transparent;color:var(--carry);font-family:inherit;padding:0}
+input.qin{width:1em;text-align:center;border:none;border-bottom:3px solid var(--indigo);
+  background:var(--indigo-pale);border-radius:6px 6px 0 0;color:var(--slate);font-family:inherit;padding:0 2px}
+input:disabled{opacity:1;border-color:var(--line);background:transparent}
+input.good{color:var(--green)!important;border-color:var(--green)!important;background:transparent!important}
+input.bad{color:var(--rose)!important;border-color:var(--rose)!important;animation:shake .3s}
+.cur{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+.hint{text-align:center;font-weight:800;font-size:1.15rem;min-height:1.6em;margin:4px 0 2px;color:var(--slate-mid)}
+.hint b{color:var(--indigo)}
+.banner{text-align:center;font-weight:900;font-size:1.3rem;padding:12px;border-radius:12px;margin-top:8px}
+.banner.win{background:var(--green-light);color:var(--green)}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.btn{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--slate);
+  border-radius:12px;padding:11px 20px;cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{background:var(--indigo-pale)}
+.btn.primary{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.btn.primary:hover{background:var(--indigo-light)}
+
+details.help{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+details.help summary{font-weight:800;cursor:pointer;padding:10px 0;color:var(--indigo)}
+details.help .body{padding:0 0 14px;color:var(--slate-mid)}
+details.help .body b{color:var(--slate)}
+
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:520px){ .digit,.op,.quot .qin,.quot .qfix,.comma{font-size:2rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="reiknum.html">← Til baka</a>
+  <header>
+    <h1>Skammdeiling</h1>
+    <p>Deildu frá vinstri. Skrifaðu afganginn sem litla tölu á undan næsta tölustaf og byggðu svarið upp jafnóðum.</p>
+  </header>
+
+  <div class="levels" role="group" aria-label="Erfiðleikastig">
+    <button class="lvl" data-lvl="1" aria-pressed="true">Stig 1 – gengur upp</button>
+    <button class="lvl" data-lvl="2">Stig 2 – afgangur</button>
+    <button class="lvl" data-lvl="3" disabled>Stig 3 – aukastafir <span style="font-weight:700">(kemur næst)</span></button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="solved">0</b><span class="lab">leyst</span></div>
+    <div class="stat">🔥 <b id="streak">0</b><span class="lab">í röð</span></div>
+  </div>
+
+  <div class="card">
+    <div class="divrow" id="divrow" aria-label="Deilingardæmi"></div>
+    <div class="hint" id="hint" aria-live="polite"></div>
+    <div class="banner win" id="banner" hidden></div>
+    <div class="row">
+      <button class="btn primary" id="next" hidden>Næsta dæmi →</button>
+      <button class="btn" id="skip">Nýtt dæmi</button>
+    </div>
+  </div>
+
+  <details class="help">
+    <summary>Sýna aðferð</summary>
+    <div class="body">
+      <p><b>Dæmi: 642 : 3</b></p>
+      <p>1) <b>6</b> : 3 = <b>2</b>, afgangur 0 → skrifaðu 2 í svarið, settu litla <b>0</b> á undan 4.<br>
+         2) <b>⁰4</b> = 4 : 3 = <b>1</b>, afgangur 1 → skrifaðu 1, settu litla <b>1</b> á undan 2.<br>
+         3) <b>¹2</b> = 12 : 3 = <b>4</b>, afgangur 0 → skrifaðu 4.<br>
+         Svar: <b>214</b></p>
+      <p>Litlu grænu tölurnar eru <b>afgangurinn</b> sem færist yfir á næsta tölustaf.</p>
+    </div>
+  </details>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+function randInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+
+/* ---- reiknirit: skref fyrir hvert tölustaf ---- */
+function computeSteps(dividend, divisor){
+  const digits=String(dividend).split('').map(Number);
+  let carry=0; const steps=[];
+  for(let i=0;i<digits.length;i++){
+    const value=carry*10+digits[i];
+    const q=Math.floor(value/divisor), r=value%divisor;
+    steps.push({digit:digits[i], carryIn:(i===0?null:carry), value, q, r});
+    carry=r;
+  }
+  return {steps, finalRemainder:carry, quotient:steps.map(s=>s.q).join('')};
+}
+
+/* ---- dæmasmíð: Stig 1 = gengur upp, fyrsti stafur ≥ deilir ---- */
+function genStig1(){
+  while(true){
+    const divisor=randInt(2,9);
+    const ndig=randInt(2,3);
+    const min=Math.pow(10,ndig-1), max=Math.pow(10,ndig)-1;
+    const dividend=randInt(min,max);
+    if(dividend%divisor!==0) continue;             // á að ganga upp
+    if(Math.floor(dividend/min)<divisor) continue; // fyrsti stafur ≥ deilir (einn stafur í hóp)
+    return {dividend, divisor};
+  }
+}
+
+/* ---- Stig 2 = afgangur: gengur EKKI upp, fyrsti stafur ≥ deilir ---- */
+function genStig2(){
+  while(true){
+    const divisor=randInt(2,9);
+    const ndig=randInt(2,3);
+    const min=Math.pow(10,ndig-1), max=Math.pow(10,ndig)-1;
+    const dividend=randInt(min,max);
+    if(dividend%divisor===0) continue;             // á að hafa afgang
+    if(Math.floor(dividend/min)<divisor) continue; // fyrsti stafur ≥ deilir
+    return {dividend, divisor};
+  }
+}
+
+let P=null, fields=[], cur=0, done=false;
+let level=1, solved=0, streak=0;
+
+function newProblem(){
+  P=(level===2)?genStig2():genStig1();
+  const info=computeSteps(P.dividend, P.divisor);
+  P.info=info;
+  done=false; cur=0; fields=[];
+  render();
+}
+
+function render(){
+  const row=$('#divrow'); row.innerHTML='';
+  const digits=String(P.dividend).split('');
+  const steps=P.info.steps;
+  const qboxes=[], cboxes=[];
+
+  // Deilistofn með strikum og afgangs-reitum
+  digits.forEach((d,i)=>{
+    const col=document.createElement('span');
+    col.className='dcol'+(i>0?' bar':'');
+    const carry=document.createElement('span'); carry.className='carry';
+    if(i>0){
+      const inp=document.createElement('input');
+      inp.className='cin'; inp.inputMode='numeric'; inp.maxLength=1;
+      inp.setAttribute('aria-label','Afgangur á undan tölustaf '+(i+1));
+      carry.appendChild(inp); cboxes[i]=inp;
+    }
+    const dig=document.createElement('span'); dig.className='digit'; dig.textContent=d;
+    col.appendChild(carry); col.appendChild(dig); row.appendChild(col);
+  });
+
+  // ": deilir ="
+  const op=document.createElement('span'); op.className='op'; op.textContent=' : '+P.divisor+' =';
+  row.appendChild(op);
+
+  // svarreitir (kvóti)
+  const quot=document.createElement('span'); quot.className='quot';
+  steps.forEach((s,i)=>{
+    const inp=document.createElement('input');
+    inp.className='qin'; inp.inputMode='numeric'; inp.maxLength=1;
+    inp.setAttribute('aria-label','Svartölustafur '+(i+1));
+    quot.appendChild(inp); qboxes[i]=inp;
+  });
+  row.appendChild(quot);
+
+  // afgangsreitur (ef dæmið gengur ekki upp)
+  let afgBox=null;
+  if(P.info.finalRemainder>0){
+    const afg=document.createElement('span'); afg.className='afg';
+    afg.appendChild(document.createTextNode('afgangur '));
+    const inp=document.createElement('input'); inp.className='cin afgin';
+    inp.inputMode='numeric'; inp.maxLength=1; inp.setAttribute('aria-label','Afgangur');
+    afg.appendChild(inp); row.appendChild(afg); afgBox=inp;
+  }
+
+  // Röð innsláttar: q0, r0, q1, r1, ... , q(last) [, afgangur]
+  fields=[];
+  steps.forEach((s,i)=>{
+    fields.push({el:qboxes[i], expect:s.q, kind:'q', step:i});
+    if(i<steps.length-1) fields.push({el:cboxes[i+1], expect:s.r, kind:'r', step:i});
+  });
+  if(afgBox) fields.push({el:afgBox, expect:steps[steps.length-1].r, kind:'r', step:steps.length-1});
+
+  fields.forEach((f,idx)=>{
+    f.el.disabled=true;
+    f.el.addEventListener('input',()=>onInput(idx));
+    f.el.addEventListener('keydown',e=>{ if(e.key==='Enter'&&done) $('#next').click(); });
+  });
+  $('#banner').hidden=true; $('#next').hidden=true;
+  setCur(0);
+}
+
+function setCur(i){
+  fields.forEach(f=>f.el.classList.remove('cur'));
+  cur=i;
+  if(i>=fields.length){ finish(); return; }
+  const f=fields[i];
+  f.el.disabled=false; f.el.classList.add('cur'); f.el.focus();
+  updateHint();
+}
+
+function updateHint(){
+  const f=fields[cur]; if(!f){$('#hint').textContent='';return;}
+  const s=P.info.steps[f.step];
+  if(f.kind==='q'){
+    $('#hint').innerHTML='<b>'+s.value+'</b> : '+P.divisor+' = ?';
+  } else {
+    $('#hint').innerHTML='Afgangur: <b>'+s.value+'</b> − '+P.divisor+'×'+s.q+' = ?';
+  }
+}
+
+function onInput(idx){
+  if(idx!==cur) return;
+  const f=fields[idx];
+  const v=f.el.value.replace(/[^0-9]/g,'');
+  if(v==='') { f.el.classList.remove('bad','good'); return; }
+  f.el.value=v;
+  if(Number(v)===f.expect){
+    f.el.classList.remove('bad'); f.el.classList.add('good');
+    f.el.disabled=true;
+    setCur(cur+1);
+  } else {
+    f.el.classList.remove('good'); f.el.classList.add('bad');
+    streak=0; $('#streak').textContent=streak;
+    setTimeout(()=>{ f.el.classList.remove('bad'); f.el.value=''; f.el.focus(); },350);
+  }
+}
+
+function finish(){
+  done=true;
+  $('#hint').textContent='';
+  const b=$('#banner');
+  b.hidden=false;
+  const afgTxt=P.info.finalRemainder>0?', afgangur '+P.info.finalRemainder:'';
+  b.textContent='Rétt! '+P.dividend+' : '+P.divisor+' = '+P.info.quotient+afgTxt+' ✓';
+  solved++; streak++;
+  $('#solved').textContent=solved; $('#streak').textContent=streak;
+  const nx=$('#next'); nx.hidden=false; nx.focus();
+}
+
+$('#next').addEventListener('click',newProblem);
+$('#skip').addEventListener('click',()=>{ if(!done){streak=0;$('#streak').textContent=0;} newProblem(); });
+document.querySelectorAll('.lvl').forEach(b=>b.addEventListener('click',()=>{
+  if(b.disabled) return;
+  level=Number(b.dataset.lvl);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  streak=0; $('#streak').textContent=0;
+  newProblem();
+}));
+
+newProblem();
+</script>
+</body>
+</html>
