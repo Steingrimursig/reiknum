@@ -1158,6 +1158,11 @@ img { max-width: 100%; border-radius: 12px; margin: 12px 0; }
         <span class="btn-label">Þrautir</span>
       </button>
 
+      <button class="sidebar-btn" onclick="openTrainingMenu()" title="Þjálfun">
+        <span class="btn-icon">🎯</span>
+        <span class="btn-label">Þjálfun</span>
+      </button>
+
       <button class="sidebar-btn" onclick="openRiddles()" title="Gátur">
         <span class="btn-icon">🧩</span>
         <span class="btn-label">Gátur</span>
@@ -1355,9 +1360,33 @@ img { max-width: 100%; border-radius: 12px; margin: 12px 0; }
         <div style="font-size:16px;font-weight:800;color:#3167a8;">📈 Hvar er miðjan? – Tölfræði</div>
         <div style="font-size:13px;color:#5a6b74;margin-top:4px;">Meðaltal, miðgildi og tíðasta gildi — turnar, talnasmiðja og umræðuspjöld.</div>
       </button>
+    </div>
+  </div>
+</div>
+
+<div id="trainingMenuOverlay" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,0.65);align-items:center;justify-content:center;padding:20px;">
+  <div style="background:white;border-radius:16px;padding:28px;max-width:520px;width:100%;box-shadow:0 8px 40px rgba(34,48,59,0.18);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <div style="font-size:20px;font-weight:900;color:var(--slate);">🎯 Þjálfun</div>
+      <button onclick="closeTrainingMenu()" style="background:#f0f2f4;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;color:var(--slate);">✕</button>
+    </div>
+    <div style="font-size:13px;color:#5a6b74;margin-bottom:18px;">Æfðu reikniaðferðirnar skref fyrir skref. Kennari velur hvenær nemendur drilla.</div>
+    <div style="display:grid;gap:12px;">
       <button onclick="window.location.href='skammdeiling.html'" style="text-align:left;background:#eef7f2;border:2px solid #c6e2d3;border-radius:12px;padding:18px 20px;cursor:pointer;font-family:Nunito,sans-serif;">
-        <div style="font-size:16px;font-weight:800;color:#2f8f57;">➗ Skammdeiling – þjálfun</div>
-        <div style="font-size:13px;color:#5a6b74;margin-top:4px;">Æfðu deilingu skref fyrir skref með afgangi, í vaxandi erfiðleikastigum.</div>
+        <div style="font-size:16px;font-weight:800;color:#2f8f57;">➗ Deiling – skammdeiling</div>
+        <div style="font-size:13px;color:#5a6b74;margin-top:4px;">Deildu skref fyrir skref með afgangi, í vaxandi erfiðleikastigum.</div>
+      </button>
+      <button disabled style="text-align:left;background:#f4f6f7;border:2px solid #e3e8ec;border-radius:12px;padding:18px 20px;cursor:not-allowed;opacity:.65;font-family:Nunito,sans-serif;">
+        <div style="font-size:16px;font-weight:800;color:#3167a8;">✖️ Margföldun – netaðferð <span style="font-weight:700;color:#8a9aa6;">(kemur næst)</span></div>
+        <div style="font-size:13px;color:#5a6b74;margin-top:4px;">Netaðferð (lattice) og kassaaðferð — nemandi velur.</div>
+      </button>
+      <button disabled style="text-align:left;background:#f4f6f7;border:2px solid #e3e8ec;border-radius:12px;padding:18px 20px;cursor:not-allowed;opacity:.65;font-family:Nunito,sans-serif;">
+        <div style="font-size:16px;font-weight:800;color:#2f8f57;">➕ Samlagning – uppsetning <span style="font-weight:700;color:#8a9aa6;">(kemur næst)</span></div>
+        <div style="font-size:13px;color:#5a6b74;margin-top:4px;">Leggðu saman í dálkum með geymslutölu.</div>
+      </button>
+      <button disabled style="text-align:left;background:#f4f6f7;border:2px solid #e3e8ec;border-radius:12px;padding:18px 20px;cursor:not-allowed;opacity:.65;font-family:Nunito,sans-serif;">
+        <div style="font-size:16px;font-weight:800;color:#c2475a;">➖ Frádráttur – uppsetning <span style="font-weight:700;color:#8a9aa6;">(kemur næst)</span></div>
+        <div style="font-size:13px;color:#5a6b74;margin-top:4px;">Dragðu frá í dálkum með láni.</div>
       </button>
     </div>
   </div>
@@ -4913,6 +4942,8 @@ let hexDragNum = null
 /* ===== ÞRAUTAVALMYND ===== */
 function openPuzzleMenu() { document.getElementById('puzzleMenuOverlay').style.display = 'flex' }
 function closePuzzleMenu() { document.getElementById('puzzleMenuOverlay').style.display = 'none' }
+function openTrainingMenu() { document.getElementById('trainingMenuOverlay').style.display = 'flex' }
+function closeTrainingMenu() { document.getElementById('trainingMenuOverlay').style.display = 'none' }
 
 /* ===== TALNAREITIR ÞRAUT ===== */
 let boxPuzzle = null
