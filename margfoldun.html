@@ -57,17 +57,19 @@ header p{color:var(--slate-mid);margin:4px 0 0;max-width:62ch}
 .task{text-align:center;font-weight:900;font-size:1.8rem;margin-bottom:10px}
 
 /* ---- Lattice ---- */
-.latwrap{display:flex;justify-content:center;padding:10px 4px 6px;overflow-x:auto}
+.latwrap{display:flex;justify-content:center;padding:20px 4px 6px;overflow-x:auto}
 .lat{display:inline-grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto}
-.adigits{grid-column:2;grid-row:1;display:flex}
+.adigits{grid-column:2;grid-row:1;display:flex;padding-bottom:1.8em}
 .adigits span{width:var(--S);text-align:center;font-weight:900;font-size:1.5rem;color:var(--blue);padding-bottom:4px}
 .bdigits{grid-column:3;grid-row:2;display:flex;flex-direction:column}
-.bdigits span{height:var(--S);display:flex;align-items:center;font-weight:900;font-size:1.5rem;color:var(--blue);padding-left:6px}
+.bdigits span{height:var(--S);display:flex;align-items:center;font-weight:900;font-size:1.5rem;color:var(--blue);padding-left:1.7em}
 .grid{grid-column:2;grid-row:2;display:grid;border:2.5px solid var(--slate);position:relative}
 .leftans{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:flex-end}
 .leftans .acell{height:var(--S);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 4px 4px 0}
 .botans{grid-column:2;grid-row:3;display:flex}
 .botans .acell{width:var(--S);display:flex;align-items:flex-start;justify-content:flex-start;padding:4px 0 0 6px}
+input.latcarry{position:absolute;width:1.35em;height:1.45em;text-align:center;border:1.5px dashed var(--amber);border-radius:5px;background:var(--amber-light);color:var(--amber);font-weight:900;font-size:.9rem;padding:0;font-family:inherit;z-index:4}
+input.latcarry:focus{outline:2px solid var(--amber);outline-offset:1px}
 
 .cell{width:var(--S);height:var(--S);position:relative;border:1px solid var(--slate-light);background:transparent}
 .diag{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -106,8 +108,17 @@ details.help .body b{color:var(--slate)}
 .bcell{display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:10px;background:var(--surface);min-height:56px;min-width:64px}
 input.boxin{width:4.2em;max-width:100%;text-align:center;border:none;border-bottom:3px solid var(--green);background:var(--green-light);
   border-radius:6px 6px 0 0;color:var(--slate);font-family:inherit;font-weight:900;font-size:1.35rem;padding:2px}
-.boxtot{text-align:center;font-weight:900;font-size:1.35rem;margin-top:16px;color:var(--slate)}
-input.boxin.tot{width:5.5em;font-size:1.5rem}
+.boxtot{text-align:center;font-weight:900;font-size:1.2rem;margin-top:18px;color:var(--slate)}
+.coladd{display:inline-grid;gap:2px 2px;justify-items:center;align-items:center;font-weight:900;font-size:1.6rem;margin:10px auto 4px}
+.coladd .lab{font-size:1.4rem;color:var(--slate-mid);justify-self:end;padding-right:2px}
+.coladd .d{width:1.5em;text-align:center}
+.coladd .carry{min-height:1.7em;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.coladd input.cry{width:1.35em;height:1.55em;text-align:center;border:1.5px dashed var(--amber);border-radius:5px;background:var(--amber-light);color:var(--amber);font-weight:900;font-size:1rem;padding:0;font-family:inherit}
+.coladd input.cry:focus{outline:2px solid var(--amber);outline-offset:1px}
+.coladd input.sumbox{width:1.2em;text-align:center;border:none;border-bottom:3px solid var(--green);background:var(--green-light);border-radius:6px 6px 0 0;color:var(--slate);font-weight:900;font-size:1.5rem;padding:0;font-family:inherit}
+.coladd input.good{color:var(--green)!important;border-color:var(--green)!important;background:transparent!important}
+.coladd input.bad{color:var(--rose)!important;border-color:var(--rose)!important;animation:shake .3s}
+.coladd .caline{grid-column:1 / -1;border-top:3px solid var(--slate);height:0;margin:3px 0;width:100%}
 
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -184,9 +195,11 @@ function computeLattice(a,b){
     }
   }
   const ans=new Array(maxE+1).fill(0);
+  const carryInto=new Array(maxE+2).fill(0);
   let carry=0;
-  for(let e=0;e<=maxE;e++){ const s=contrib[e]+carry; ans[e]=s%10; carry=Math.floor(s/10); }
-  return {a,b,aD,bD,m,n,cells,ans,maxE,product:a*b};
+  for(let e=0;e<=maxE;e++){ carryInto[e]=carry; const s=contrib[e]+carry; ans[e]=s%10; carry=Math.floor(s/10); }
+  carryInto[maxE+1]=carry;
+  return {a,b,aD,bD,m,n,cells,ans,carryInto,maxE,product:a*b};
 }
 
 /* skálínur (↗) sem ná aðeins niður/vinstra fyrir reitina */
@@ -206,7 +219,7 @@ function buildDiagonals(m,n){
     pts.sort((a,b)=>a[0]-b[0]);           // minnst x = neðra-vinstra
     const ll=pts[0], ur=pts[pts.length-1];
     const line=document.createElementNS(NS,'line');
-    line.setAttribute('x1',ur[0]); line.setAttribute('y1',ur[1]);
+    line.setAttribute('x1',ur[0]+0.42); line.setAttribute('y1',ur[1]-0.42);  // teygð upp — myndar geira fyrir ofan netið
     line.setAttribute('x2',ll[0]-d); line.setAttribute('y2',ll[1]+d);
     line.setAttribute('stroke','var(--slate-light)');
     line.setAttribute('stroke-width','2');
@@ -228,6 +241,41 @@ function genMul(level){
 /* ---- kassaaðferð (reitalíkan) ---- */
 function placeParts(x){ const s=String(x), out=[]; for(let i=0;i<s.length;i++) out.push(Number(s[i])*Math.pow(10,s.length-1-i)); return out; }
 function computeBox(a,b){ const ap=placeParts(a), bp=placeParts(b); const cells=bp.map(bv=>ap.map(av=>bv*av)); return {a,b,ap,bp,cells,product:a*b}; }
+
+/* dálkasamlagning með geymslutölum (endurnýtt í samlagningar-drill síðar) */
+function cellDiv(cls,txt){ const d=document.createElement('div'); d.className=cls; if(txt) d.textContent=txt; return d; }
+function buildColumnAdd(addends){
+  const total=addends.reduce((a,b)=>a+b,0);
+  const ts=String(total), W=ts.length;
+  const node=document.createElement('div'); node.className='coladd';
+  node.style.gridTemplateColumns='auto repeat('+W+',1.5em)';
+  // geymslurað (yfir dálkum 0..W-2, ekki einingar)
+  node.appendChild(cellDiv('lab',''));
+  for(let i=0;i<W;i++){
+    if(i<W-1){ const w=cellDiv('carry',''); const inp=document.createElement('input');
+      inp.className='cry'; inp.inputMode='numeric'; inp.maxLength=1; inp.setAttribute('aria-label','Geymslutala');
+      w.appendChild(inp); node.appendChild(w); }
+    else node.appendChild(cellDiv('carry',''));
+  }
+  // samleggjendur
+  addends.forEach((a,ai)=>{
+    node.appendChild(cellDiv('lab', ai===addends.length-1?'+':''));
+    const s=String(a);
+    for(let i=0;i<W;i++){ const pos=W-1-i; node.appendChild(cellDiv('d', pos<s.length? s[s.length-1-pos] : '')); }
+  });
+  // strik
+  node.appendChild(cellDiv('caline',''));
+  // summurað
+  node.appendChild(cellDiv('lab',''));
+  const sumIn=[];
+  for(let i=0;i<W;i++){ const w=cellDiv('',''); const inp=document.createElement('input');
+    inp.className='sumbox'; inp.inputMode='numeric'; inp.maxLength=1; inp.setAttribute('aria-label','Samtölustafur');
+    w.appendChild(inp); node.appendChild(w); sumIn[i]=inp; }
+  const fields=[];
+  for(let i=W-1;i>=0;i--){ fields.push({el:sumIn[i], expect:Number(ts[i]),
+    phaseLabel:'2. Leggðu saman dálkana (frá hægri)', hint:'Leggðu saman dálkinn (+ geymslu). Skrifaðu eininguna, <b>geymdu tuginn</b> fyrir ofan næsta dálk.'}); }
+  return {node, fields};
+}
 
 let P=null, fields=[], cur=0, done=false;
 let level=1, method='net', solved=0, streak=0;
@@ -262,18 +310,18 @@ function renderKassi(){
   });
   lat.appendChild(box);
 
-  const tot=document.createElement('div'); tot.className='boxtot';
-  tot.innerHTML='Samtals = ';
-  const tin=document.createElement('input'); tin.className='boxin tot'; tin.inputMode='numeric';
-  tin.setAttribute('aria-label','Samtala'); tot.appendChild(tin);
+  const tot=document.createElement('div'); tot.className='boxtot'; tot.textContent='Leggðu reitina saman:';
   lat.appendChild(tot);
+  const flat=[]; P.bp.forEach((bv,r)=>P.ap.forEach((av,c)=>flat.push(P.cells[r][c])));
+  const ca=buildColumnAdd(flat);
+  lat.appendChild(ca.node);
 
   fields=[];
   const PL='1. Fylltu í reitina';
   P.bp.forEach((bv,r)=>P.ap.forEach((av,c)=>{
     fields.push({el:cellIn[r][c], expect:P.cells[r][c], multi:true, phaseLabel:PL, hint:'<b>'+av+' × '+bv+'</b> = ?  (Enter til að staðfesta)'});
   }));
-  fields.push({el:tin, expect:P.product, multi:true, phaseLabel:'2. Leggðu saman reitina', hint:'Leggðu saman alla reitina — hver er summan?  (Enter til að staðfesta)'});
+  ca.fields.forEach(f=>fields.push(f));
 
   fields.forEach((f,idx)=>{ f.el.disabled=true;
     f.el.addEventListener('input',()=>onInput(idx));
@@ -347,7 +395,20 @@ function render(){
     fields.push({el:tens[r][c], expect:cells[r][c].t, phaseLabel:P1, hint:prod+' — skrifaðu tuginn (efst)'});
     fields.push({el:ones[r][c], expect:cells[r][c].o, phaseLabel:P1, hint:prod+' — skrifaðu eininguna (neðst)'});
   }
-  for(let e=0;e<=maxE;e++){ fields.push({el:ansFieldForE(e).el, expect:P.ans[e], phaseLabel:P2, hint:'Summa skálínunnar — skrifaðu eininguna, <b>geymdu tuginn</b> yfir á næstu.'}); }
+  // Geymslureitur í hverjum skálínu-geira (fyrir ofan netið, eða út fyrir hægri brún)
+  const carryByE=[];
+  for(let e=1;e<=maxE;e++){
+    const cb=document.createElement('input'); cb.className='latcarry'; cb.inputMode='numeric'; cb.maxLength=1;
+    cb.setAttribute('aria-label','Geymslutala skálínu '+e);
+    if(e>=n){ cb.style.left='calc('+(m+n-0.5-e)+'*var(--S) + 0.15em)'; cb.style.top='-1.4em'; }
+    else { cb.style.left='calc('+m+'*var(--S) + 0.3em)'; cb.style.top='calc('+(n-0.5-e)+'*var(--S) - 1.4em)'; }
+    grid.appendChild(cb); carryByE[e]=cb;
+  }
+  // Röð: eining(skálína 0) → geymsla(skálína 1) → eining(1) → geymsla(2) → ...
+  for(let e=0;e<=maxE;e++){
+    if(e>=1) fields.push({el:carryByE[e], expect:P.carryInto[e], phaseLabel:P2, hint:'Geymslutugurinn af fyrri skálínu — skrifaðu hann hér (0 ef enginn) svo hann gleymist ekki.'});
+    fields.push({el:ansFieldForE(e).el, expect:P.ans[e], phaseLabel:P2, hint:'Leggðu saman skálínuna (og geymsluna) — skrifaðu eininguna.'});
+  }
 
   fields.forEach((f,idx)=>{ f.el.disabled=true;
     f.el.addEventListener('input',()=>onInput(idx));
