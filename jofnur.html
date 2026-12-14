@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jöfnur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#2b6a6a; --indigo-light:#357d7d; --indigo-pale:#e3efef;
+  --bg:#f6f7f8; --surface:#ffffff;
+  --slate:#22303b; --slate-mid:#4a5b68; --slate-light:#8a9aa6;
+  --line:#dce3e8; --radius:14px; --shadow:0 2px 12px rgba(34,48,59,0.06);
+  --green:#2f8f57; --green-light:#ddf0e3; --rose:#c2475a; --amber:#d98a26; --amber-light:#fbeed5;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121922; --surface:#1a2430; --slate:#e5ecf4; --slate-mid:#97a7ba; --line:#2e3b4a;
+    --indigo:#5fa3a3; --indigo-light:#6fb3b3; --indigo-pale:#1f2d2d;
+    --green:#45c774; --green-light:#163323; --rose:#f2705f; --amber:#f2c030; --amber-light:#33280f;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--slate);
+  font-family:'Nunito',system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding:26px 18px 60px}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;color:var(--indigo);
+  text-decoration:none;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);
+  padding:8px 16px;border-radius:999px;box-shadow:var(--shadow)}
+.back:hover{background:var(--indigo-pale)}
+header h1{font-size:clamp(2rem,5vw,2.8rem);font-weight:900;margin:0;letter-spacing:-.02em}
+header p{color:var(--slate-mid);margin:4px 0 0;max-width:60ch}
+
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.lvl{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--slate-mid);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.lvl[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.stat{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:8px 14px;font-weight:800;box-shadow:var(--shadow)}
+.stat b{font-size:1.25rem;color:var(--indigo)}
+.stat .lab{color:var(--slate-mid);font-weight:700;font-size:.92rem}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:30px 22px;margin-bottom:16px}
+.eqrow{display:flex;flex-direction:column;align-items:center;gap:22px;margin:10px 0 6px}
+.eq{font-weight:900;font-size:clamp(2rem,7vw,3rem);letter-spacing:.01em}
+.ans{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:clamp(1.6rem,6vw,2.4rem)}
+.ans input{width:2.6em;text-align:center;font:inherit;font-weight:900;color:var(--slate);
+  border:none;border-bottom:4px solid var(--indigo);background:var(--indigo-pale);border-radius:8px 8px 0 0;padding:2px 4px}
+.ans input.good{color:var(--green);border-color:var(--green);background:transparent}
+.ans input.bad{color:var(--rose);border-color:var(--rose);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.hint{text-align:center;font-weight:800;font-size:1.1rem;min-height:1.5em;margin:8px 0 2px;color:var(--slate-mid)}
+.banner{text-align:center;font-weight:900;font-size:1.25rem;padding:12px;border-radius:12px;margin-top:8px}
+.banner.win{background:var(--green-light);color:var(--green)}
+.steps{margin-top:12px;background:var(--amber-light);border:1px solid #eacf9a;border-radius:12px;padding:14px 18px}
+.steps p{margin:4px 0;font-weight:700}
+.steps .s{color:var(--slate-mid)}
+.steps .x{color:var(--slate);font-weight:900;font-size:1.1rem}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.btn{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--slate);
+  border-radius:12px;padding:11px 20px;cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{background:var(--indigo-pale)}
+.btn.primary{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.btn.primary:hover{background:var(--indigo-light)}
+
+details.help{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+details.help summary{font-weight:800;cursor:pointer;padding:10px 0;color:var(--indigo)}
+details.help .body{padding:0 0 14px;color:var(--slate-mid)}
+details.help .body b{color:var(--slate)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="reiknum.html">← Til baka</a>
+  <header>
+    <h1>Jöfnur</h1>
+    <p>Finndu töluna sem x stendur fyrir svo jafnan standist. Mundu: það sem þú gerir öðrum megin við jafnaðarmerkið verður þú að gera hinum megin líka.</p>
+  </header>
+
+  <div class="levels" role="group" aria-label="Erfiðleikastig">
+    <button class="lvl" data-lvl="1" aria-pressed="true">Stig 1 · samlagning</button>
+    <button class="lvl" data-lvl="2">Stig 2 · frádráttur</button>
+    <button class="lvl" data-lvl="3">Stig 3 · margföldun og deiling</button>
+    <button class="lvl" data-lvl="4">Stig 4 · svigar</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="solved">0</b><span class="lab">leyst</span></div>
+    <div class="stat">🔥 <b id="streak">0</b><span class="lab">í röð</span></div>
+  </div>
+
+  <div class="card">
+    <div class="eqrow">
+      <span class="eq" id="eq"></span>
+      <span class="ans">x =&nbsp;<input id="x" inputmode="numeric" autocomplete="off" aria-label="Gildi x"></span>
+    </div>
+    <div class="hint" id="hint">Sláðu inn gildi x og ýttu Enter.</div>
+    <div class="banner win" id="banner" hidden></div>
+    <div class="steps" id="steps" hidden></div>
+    <div class="row">
+      <button class="btn primary" id="check">Athuga</button>
+      <button class="btn" id="show">Sýna lausn</button>
+      <button class="btn" id="next" hidden>Næsta dæmi →</button>
+      <button class="btn" id="skip">Nýtt dæmi</button>
+    </div>
+  </div>
+
+  <details class="help">
+    <summary>Hvernig leysi ég jöfnu?</summary>
+    <div class="body">
+      <p>Markmiðið er að hafa <b>x eitt</b> öðrum megin. Þú „bakkar" aðgerðunum með andhverfu þeirra — og gerir alltaf <b>það sama báðum megin</b>:</p>
+      <p>• <b>x + 5 = 13</b> → dragðu 5 frá báðum megin → x = 8<br>
+         • <b>3x = 12</b> → deildu með 3 báðum megin → x = 4<br>
+         • <b>x : 4 = 5</b> → margfaldaðu með 4 báðum megin → x = 20<br>
+         • <b>3(x + 2) = 15</b> → deildu með 3 → x + 2 = 5 → dragðu 2 frá → x = 3</p>
+    </div>
+  </details>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+function randInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+const M='−'; // mínusmerki
+
+function genEq(level){
+  if(level===1){
+    // samlagning: x + a = b
+    const x=randInt(1,15), a=randInt(1,15), b=x+a;
+    return {display:'x + '+a+' = '+b, x, steps:['Dragðu '+a+' frá báðum megin:', 'x = '+b+' '+M+' '+a+' = '+x]};
+  }
+  if(level===2){
+    // frádráttur: x − a = b  eða  a − x = b
+    if(Math.random()<0.65){ const x=randInt(3,18), a=randInt(1,x-1), b=x-a;
+      return {display:'x '+M+' '+a+' = '+b, x, steps:['Leggðu '+a+' við báðum megin:', 'x = '+b+' + '+a+' = '+x]}; }
+    const a=randInt(5,18), x=randInt(1,a-1), b=a-x;
+    return {display:a+' '+M+' x = '+b, x, steps:['x er það sem vantar upp á '+a+':', 'x = '+a+' '+M+' '+b+' = '+x]};
+  }
+  if(level===3){
+    // margföldun og deiling: ax = b  eða  x : a = b
+    if(Math.random()<0.5){ const a=randInt(2,9), x=randInt(2,12), b=a*x;
+      return {display:a+'x = '+b, x, steps:['Deildu með '+a+' báðum megin:', 'x = '+b+' : '+a+' = '+x]}; }
+    const a=randInt(2,9), b=randInt(2,12), x=a*b;
+    return {display:'x : '+a+' = '+b, x, steps:['Margfaldaðu með '+a+' báðum megin:', 'x = '+b+' · '+a+' = '+x]};
+  }
+  // Stig 4 — svigar og tveggja skrefa
+  const type=pick(['padd','psub','twoadd','twosub']);
+  if(type==='padd'){ const a=randInt(2,6), x=randInt(2,10), c=randInt(1,9), b=a*(x+c);
+    return {display:a+'(x + '+c+') = '+b, x, steps:['Deildu með '+a+':  x + '+c+' = '+b+' : '+a+' = '+(b/a), 'Dragðu '+c+' frá:  x = '+(b/a)+' '+M+' '+c+' = '+x]}; }
+  if(type==='psub'){ const a=randInt(2,6), x=randInt(3,12), c=randInt(1,x-1), b=a*(x-c);
+    return {display:a+'(x '+M+' '+c+') = '+b, x, steps:['Deildu með '+a+':  x '+M+' '+c+' = '+b+' : '+a+' = '+(b/a), 'Leggðu '+c+' við:  x = '+(b/a)+' + '+c+' = '+x]}; }
+  if(type==='twoadd'){ const a=randInt(2,6), x=randInt(2,10), c=randInt(1,12), d=a*x+c;
+    return {display:a+'x + '+c+' = '+d, x, steps:['Dragðu '+c+' frá báðum megin:  '+a+'x = '+(d-c), 'Deildu með '+a+':  x = '+(d-c)+' : '+a+' = '+x]}; }
+  let a,x,c,d; do{ a=randInt(2,6); x=randInt(2,10); c=randInt(1,12); d=a*x-c; }while(d<=0);
+  return {display:a+'x '+M+' '+c+' = '+d, x, steps:['Leggðu '+c+' við báðum megin:  '+a+'x = '+(d+c), 'Deildu með '+a+':  x = '+(d+c)+' : '+a+' = '+x]};
+}
+
+let P=null, level=1, solved=0, streak=0, done=false;
+
+function newProblem(){
+  P=genEq(level); done=false;
+  $('#eq').textContent=P.display;
+  const inp=$('#x'); inp.value=''; inp.disabled=false; inp.className='';
+  $('#hint').textContent='Sláðu inn gildi x og ýttu Enter.';
+  $('#banner').hidden=true; $('#steps').hidden=true;
+  $('#next').hidden=true; $('#check').hidden=false; $('#show').hidden=false;
+  inp.focus();
+}
+
+function check(){
+  if(done) return;
+  const inp=$('#x'); const v=inp.value.trim().replace('−','-');
+  if(v===''||isNaN(Number(v))){ inp.classList.add('bad'); setTimeout(()=>inp.classList.remove('bad'),350); return; }
+  if(Number(v)===P.x){
+    inp.classList.remove('bad'); inp.classList.add('good'); inp.disabled=true; done=true;
+    $('#hint').textContent='';
+    const b=$('#banner'); b.hidden=false; b.textContent='Rétt! x = '+P.x+' ✓';
+    solved++; streak++; $('#solved').textContent=solved; $('#streak').textContent=streak;
+    $('#check').hidden=true; $('#show').hidden=true; $('#next').hidden=false; $('#next').focus();
+  } else {
+    inp.classList.remove('good'); inp.classList.add('bad');
+    streak=0; $('#streak').textContent=0;
+    $('#hint').textContent='Ekki alveg — prófaðu aftur eða smelltu á „Sýna lausn".';
+    setTimeout(()=>{ inp.classList.remove('bad'); inp.focus(); inp.select(); },350);
+  }
+}
+
+function showSolution(){
+  if(done) return;
+  const st=$('#steps'); st.hidden=false;
+  st.innerHTML='<p class="s">'+P.steps.map(s=>s).join('</p><p class="s">')+'</p><p class="x">Svar: x = '+P.x+'</p>';
+  streak=0; $('#streak').textContent=0;
+  $('#hint').textContent='';
+  $('#x').disabled=true; done=true;
+  $('#check').hidden=true; $('#show').hidden=true; $('#next').hidden=false; $('#next').focus();
+}
+
+$('#check').addEventListener('click',check);
+$('#show').addEventListener('click',showSolution);
+$('#next').addEventListener('click',newProblem);
+$('#skip').addEventListener('click',()=>{ if(!done){streak=0;$('#streak').textContent=0;} newProblem(); });
+$('#x').addEventListener('keydown',e=>{ if(e.key==='Enter'){ done?$('#next').click():check(); } });
+document.querySelectorAll('.lvl').forEach(b=>b.addEventListener('click',()=>{
+  level=Number(b.dataset.lvl);
+  document.querySelectorAll('.lvl').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  streak=0; $('#streak').textContent=0; newProblem();
+}));
+
+newProblem();
+</script>
+</body>
+</html>
